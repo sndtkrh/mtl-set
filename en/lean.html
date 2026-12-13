@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en" id="top"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lean proof | A Contradiction in MTL_set</title>
+<meta name="description" content="Read the Lean 4 formalization of MTL_set and verify the derivation of falsity.">
+<meta name="author" content="Takahiro Sanada">
+<link rel="alternate" hreflang="en" href="lean.html">
+<link rel="alternate" hreflang="ja" href="../lean.html">
+<link rel="icon" type="image/svg+xml" href="../mark.svg">
+<link rel="stylesheet" href="../math.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="publication lean"><a class="skip" href="#main">Skip to content</a><div class="mast"><div class="rail">
+    <a class="brand" href="index.html" aria-label="MTL set home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+  <path fill="none" stroke="#096b62" stroke-width="2" d="M5 10v5c0 5 13 2 13 11m0 3v-5c0-10 8-5 8-12M15 5c0 8 11 3 11 10M32 7c0 5-6 4-6 8"/>
+  <g fill="#096b62"><circle cx="15" cy="5" r="3.4"/><circle cx="32" cy="6" r="3.4"/><circle cx="18" cy="29" r="4.3"/></g>
+  <circle cx="5" cy="9" r="3.5" fill="#b26936"/></svg><span>MTL<sub>set</sub></span></a>
+    <nav class="toplinks" aria-label="Main"><a href="index.html">The system</a><a href="proof.html">Proof tree</a><a href="lean.html" aria-current="page">Lean proof</a></nav>
+    <a class="get" href="lean/index.html" aria-label="Lean project files"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg><span>Project files</span></a>
+    <a class="language" href="../lean.html" hreflang="ja" lang="ja"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.4" fill="none"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>日本語</a>
+  </div></div>
+<main id="main"><div class="rail lean-wrap">
+    <div class="lean-intro">
+      <p class="rubric">Lean 4.31.0</p>
+      <h1>The proof in Lean</h1>
+      <p>The theorem <code>MTLSet.contradiction</code> states that the sequent <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Rightarrow 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> has a derivation in this calculus. The definition <a href="#Finish-tree"><code>Short.tree</code></a> constructs the proof tree. Each constructor of the inductive type <a href="#Calculus-Derivation"><code>Derivation</code></a> represents one inference rule.</p>
+      <p>The source files retain their original Japanese comments.</p>
+      <div class="actions">
+        <a class="action" href="lean/index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg> Project files</a>
+        <a class="morelink" href="#verify">Verify the proof ↓</a>
+      </div>
+    </div>
+    <section class="source-browser" id="sources" aria-label="Lean files">
+      <nav class="file-nav" aria-label="Select a file"><a href="#Contradiction">Conclusion and explosion <small>Contradiction.lean</small></a><a href="#Finish">Deriving a contradiction <small>Finish.lean</small></a><a href="#Transform">Predicate transformation <small>Transform.lean</small></a><a href="#Diagonal">Diagonal set and comparisons <small>Diagonal.lean</small></a><a href="#Rules">Derived rules <small>Rules.lean</small></a><a href="#Calculus">Inference rules <small>Calculus.lean</small></a><a href="#Substitution">Capture-avoiding substitution <small>Substitution.lean</small></a><a href="#Syntax">Terms and formulas <small>Syntax.lean</small></a><a href="#MTLSet">Library entry point <small>MTLSet.lean</small></a><a href="#Tests">Rule and axiom checks <small>Tests.lean</small></a><a href="#Count">Counting nodes <small>Count.lean</small></a><a href="#Export">Exporting the proof tree <small>Export.lean</small></a></nav>
+      <select aria-label="Select a file" id="file-menu"><option value="Contradiction">Conclusion and explosion · Contradiction.lean</option><option value="Finish">Deriving a contradiction · Finish.lean</option><option value="Transform">Predicate transformation · Transform.lean</option><option value="Diagonal">Diagonal set and comparisons · Diagonal.lean</option><option value="Rules">Derived rules · Rules.lean</option><option value="Calculus">Inference rules · Calculus.lean</option><option value="Substitution">Capture-avoiding substitution · Substitution.lean</option><option value="Syntax">Terms and formulas · Syntax.lean</option><option value="MTLSet">Library entry point · MTLSet.lean</option><option value="Tests">Rule and axiom checks · Tests.lean</option><option value="Count">Counting nodes · Count.lean</option><option value="Export">Exporting the proof tree · Export.lean</option></select>
+      <div class="source-panes"><div class="source-file" id="Contradiction">
+      <div class="source-bar"><h3>MTLSet/Contradiction.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Contradiction.lean" download="Contradiction.lean" aria-label="Save Contradiction.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Contradiction.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Short.Finish</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># MTL_set での空の左辺からの 0 の導出</span></span>
+<span class="code-line"><span class="comment"></span></span>
+<span class="code-line"><span class="comment">Short.tree が構成する導出木から、0 の証明可能性と爆発律を得る。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- V = U(D) とおき、⇒ V → (V → (V → 0)) に ⇒ V を三回適用する。 -/</span></span>
+<span class="code-line" id="Contradiction-contradictionTree"><span class="keyword">def</span> contradictionTree : Derivation [] (some .zero) := Short.tree</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 対象体系 MTL_set で 0 が証明可能。 -/</span></span>
+<span class="code-line" id="Contradiction-contradiction"><span class="keyword">theorem</span> contradiction : Provable .zero := ⟨contradictionTree⟩</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 空の右辺で表した同じ帰結。0L とカットする。 -/</span></span>
+<span class="code-line" id="Contradiction-emptyTree"><span class="keyword">def</span> emptyTree : Derivation [] none := .cut contradictionTree .zeroL</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 右弱化により、任意の対象言語の式が証明可能。 -/</span></span>
+<span class="code-line" id="Contradiction-explosion"><span class="keyword">theorem</span> explosion (A : Fm) : Provable A := ⟨.wr A emptyTree⟩</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Finish">
+      <div class="source-bar"><h3>MTLSet/Short/Finish.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Short/Finish.lean" download="Finish.lean" aria-label="Save Finish.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Short/Finish.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Short.Transform</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-! # 対角化と矛盾の導出 -/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet.Short</span>
+<span class="code-line"></span>
+<span class="code-line" id="Finish-copies"><span class="keyword">abbrev</span> copies (n : Nat) := List.replicate n f</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- U(D) の P⁺ への具体化に、変換後の a を二度入れる。 -/</span></span>
+<span class="code-line" id="Finish-refuteU"><span class="keyword">def</span> refuteU : Seq (U D :: copies 6) .zero :=</span>
+<span class="code-line">  .allL (testBody D) (plus P)</span>
+<span class="code-line">    (.impL (Γ := copies 3) (Δ := copies 3) transform (.impL transform (.id .zero)))</span>
+<span class="code-line"></span>
+<span class="code-line" id="Finish-V"><span class="keyword">def</span> V := U D</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 始点での閉性から A, f ⇒ T(x)。 -/</span></span>
+<span class="code-line" id="Finish-atStart"><span class="keyword">def</span> atStart : Seq [A,f] (T x) :=</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [A,T (.mem D P)] (T x) :=</span>
+<span class="code-line">    .meetL₂ _ (.allL (stepBody P) D (.impL (.id _) (.meetL₂ _ (.id _))))</span>
+<span class="code-line">  swap (.cut (mono (left _ _)) (swap d))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- L(V) 三個で x を否定する。二個は F(V) を V にするために、</span></span>
+<span class="code-line"><span class="comment">残りの一個は得られた V 二個と合わせるために使う。 -/</span></span>
+<span class="code-line" id="Finish-exclude"><span class="keyword">def</span> exclude : Seq [x,low V,low V,low V] .zero :=</span>
+<span class="code-line">  <span class="keyword">let</span> b := low V</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [F V,b] V := .impL (.id b) (.id V)</span>
+<span class="code-line">  <span class="keyword">let</span> g : Seq [b,F V,b,F V,b] .zero :=</span>
+<span class="code-line">    .impL (Γ := [F V,b]) (Δ := [F V,b]) d (.impL d (.id .zero))</span>
+<span class="code-line">  <span class="keyword">let</span> perm : List.Perm [b,F V,b,F V,b] [F V,F V,b,b,b] :=</span>
+<span class="code-line">    (.trans (.swap _ _ _) (.cons _ (List.perm_middle (l₁ := [b,b]) (l₂ := [b]))))</span>
+<span class="code-line">  .memL _ _ (.mulL (.ex perm g))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 同じ文脈から T(x) と ¬V が得られるので、∧R で一つにまとめておく。 -/</span></span>
+<span class="code-line" id="Finish-pair"><span class="keyword">def</span> pair : Seq [A,A,f] (.meet (T x) V.neg) :=</span>
+<span class="code-line">  <span class="keyword">let</span> test : Seq [V,A,A] .zero :=</span>
+<span class="code-line">    .allL (testBody D) P (.impL (Γ := [A]) (Δ := [A]) (.id A) (.impL (.id A) (.id .zero)))</span>
+<span class="code-line">  .meetR (.wl [A] atStart) (.ex List.perm_append_comm (.wl [f] (.impR test)))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- T(V) なら ¬V から V が出る。L(V) の枝は T(x) と exclude で閉じる。 -/</span></span>
+<span class="code-line" id="Finish-recover"><span class="keyword">def</span> recover : Seq [A,A,f] V :=</span>
+<span class="code-line">  <span class="keyword">let</span> E := Formula.meet (T x) V.neg</span>
+<span class="code-line">  <span class="keyword">let</span> right : Seq [T V,E] V := .impL (.meetL₂ _ (.id V.neg)) (.id V)</span>
+<span class="code-line">  <span class="keyword">let</span> bad : Seq (E :: List.replicate 6 (low V)) .zero :=</span>
+<span class="code-line">    .meetL₁ _ (liftZero exclude)</span>
+<span class="code-line">  <span class="keyword">let</span> left : Seq (List.replicate 6 (low V) ++ [E]) V :=</span>
+<span class="code-line">    .ex List.perm_append_comm (thenD bad (.wr V .zeroL))</span>
+<span class="code-line">  thenD pair (removeWith (pl V) (<span class="keyword">fun</span> n =&gt; weakenAfter (List.replicate n (low V)) right) 6 left)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- V の導出で f を一個、V から 0 への導出で六個使う。 -/</span></span>
+<span class="code-line" id="Finish-high"><span class="keyword">def</span> high : Seq (copies 7) (low A) :=</span>
+<span class="code-line">  .impR (.impR (.cut recover refuteU))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- (B → C) を n 個仮定して逆向き C → B を導ければ、前線形性で全て除ける。 -/</span></span>
+<span class="code-line" id="Finish-reverseImp"><span class="keyword">def</span> reverseImp (B C : Fm) (n : Nat)</span>
+<span class="code-line">    (d : Seq (List.replicate n (.imp B C)) (.imp C B)) : Seq [] (.imp C B) :=</span>
+<span class="code-line">  remove (.pl B C) (.id _) n (<span class="keyword">by</span> simpa <span class="keyword">only</span> [List.append_nil] <span class="keyword">using</span> d)</span>
+<span class="code-line"></span>
+<span class="code-line" id="Finish-universal"><span class="keyword">def</span> universal : Seq [] V :=</span>
+<span class="code-line">  .allR (testBody D) 0 rfl (reverseImp A.neg A 7 high)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 同じ導出を二度用い、左右をそれぞれ二乗する。 -/</span></span>
+<span class="code-line" id="Finish-squareMap"><span class="keyword">def</span> squareMap {X Y : Fm} (d : Seq [X] Y) : Seq [sq X] (sq Y) :=</span>
+<span class="code-line">  .mulL (.mulR d d)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- J(u) = y(u)⁴ は閉性条件 M を満たす。 -/</span></span>
+<span class="code-line" id="Finish-witness"><span class="keyword">def</span> witness : Seq [] (M J) :=</span>
+<span class="code-line">  <span class="keyword">let</span> j : Seq [.mem u J] (fourth (y u)) := .memL _ _ (.id _)</span>
+<span class="code-line">  <span class="keyword">let</span> z : Seq [Q (y u)] (y (s u)) := .memR _ _ (.id _)</span>
+<span class="code-line">  <span class="keyword">let</span> intoJ : Seq [fourth (Q (y u))] (.mem (s u) J) :=</span>
+<span class="code-line">    .memR _ _ (squareMap (squareMap z))</span>
+<span class="code-line">  <span class="keyword">let</span> next := thenD expand (squareMap intoJ)</span>
+<span class="code-line">  <span class="keyword">let</span> now := mono (thenD (thenD j (half _)) (half _))</span>
+<span class="code-line">  .allR (stepBody J) 1 rfl (.impR (.meetR next now))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- F(V) 八個で x の四乗を作り、J の始点と閉性をそろえる。 -/</span></span>
+<span class="code-line" id="Finish-atJ"><span class="keyword">def</span> atJ : Seq (List.replicate 8 (F V)) (a D J) :=</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [F V,F V] x := .memR diagonal D (double (.id _))</span>
+<span class="code-line">  .meetR (.memR _ _ (double (double d))) (.wl (List.replicate 8 (F V)) witness)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- V を J に具体化し、atJ を二度使う。残った F(V) 十六個の仮定を</span></span>
+<span class="code-line"><span class="comment">逆向きの V → L(V) を結論にして除く。 -/</span></span>
+<span class="code-line" id="Finish-bound"><span class="keyword">def</span> bound : Seq [] (.imp V (low V)) :=</span>
+<span class="code-line">  <span class="keyword">let</span> g := List.replicate 8 (F V)</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq (V :: (g ++ g)) .zero :=</span>
+<span class="code-line">    .allL (testBody D) J</span>
+<span class="code-line">      (.impL (Γ := g) (Δ := g) atJ (.impL atJ (.id .zero)))</span>
+<span class="code-line">  reverseImp (low V) V 16 (.impR (.impR (.impR (.wl [V,V] d))))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- V → (V → (V → 0)) に V を三回適用する。 -/</span></span>
+<span class="code-line" id="Finish-tree"><span class="keyword">def</span> tree : Seq [] .zero :=</span>
+<span class="code-line">  .cut bound (.impL universal (.impL universal (.impL universal (.id .zero))))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet.Short</span>
+</code></pre>
+<div class="jump-nodes"><strong>Proof tree</strong><a href="proof.html#node-318">refuteU <small>#318</small></a><a href="proof.html#node-159">pair <small>#159</small></a><a href="proof.html#node-167">exclude <small>#167</small></a><a href="proof.html#node-193">recover <small>#193</small></a><a href="proof.html#node-321">high <small>#321</small></a><a href="proof.html#node-343">universal <small>#343</small></a><a href="proof.html#node-80">witness <small>#80</small></a><a href="proof.html#node-82">atJ <small>#82</small></a><a href="proof.html#node-137">bound <small>#137</small></a><a href="proof.html#node-347">tree <small>#347</small></a></div>
+    </div>
+<div class="source-file" id="Transform">
+      <div class="source-bar"><h3>MTLSet/Short/Transform.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Short/Transform.lean" download="Transform.lean" aria-label="Save Transform.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Short/Transform.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Short.Diagonal</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-! # 閉性の移送。P⁺(u) は Q(P(s(u))) と定めた。 -/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet.Short</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- g,h,h ⇒ Z を g,h² ⇒ Z にまとめる。 -/</span></span>
+<span class="code-line" id="Transform-bundle"><span class="keyword">def</span> bundle {g h Z : Fm} (d : Seq [g,h,h] Z) : Seq [g,sq h] Z :=</span>
+<span class="code-line">  swap (.mulL (.ex (List.perm_middle (l₁ := [h,h]) (l₂ := [])).symm d))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- g,h ⇒ Z から h²,g,g ⇒ Z²。二つの h を先頭に集めて積左を使う。 -/</span></span>
+<span class="code-line" id="Transform-squarePair"><span class="keyword">def</span> squarePair {g h Z : Fm} (d : Seq [g,h] Z) : Seq [sq h,g,g] (sq Z) :=</span>
+<span class="code-line">  .mulL (.ex (List.Perm.trans (.cons g (.swap _ _ _)) (List.perm_append_comm (l₁ := [g,g]) (l₂ := [h,h])))</span>
+<span class="code-line">    (.mulR d d))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- M(P) の u := s(u) での具体化。 -/</span></span>
+<span class="code-line" id="Transform-stepS"><span class="keyword">def</span> stepS {Z : Fm}</span>
+<span class="code-line">    (d : Seq [.meet (sq (.mem (s (s u)) P)) (T (y (s u)))] Z) : Seq [A,H] Z :=</span>
+<span class="code-line">  .meetL₂ _ (.allL (stepBody P) (s u) (.impL (.id H) d))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- T(a), H² ⇒ P⁺(s(u))。 -/</span></span>
+<span class="code-line" id="Transform-forward"><span class="keyword">def</span> forward : Seq [f,sq H] (.mem (s u) (plus P)) :=</span>
+<span class="code-line">  <span class="keyword">let</span> d := stepS (left _ _)</span>
+<span class="code-line">  .memR _ _ (bundle (mapT d))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- T(a), H² ⇒ T(y(u))。先の点での条件を T 三段から一段へ戻す。 -/</span></span>
+<span class="code-line" id="Transform-back"><span class="keyword">def</span> back : Seq [f,sq H] (T (y u)) :=</span>
+<span class="code-line">  <span class="keyword">let</span> d := stepS (Derivation.meetL₂ _ (.id (T (y (s u)))))</span>
+<span class="code-line">  thenD (bundle (mapT d)) reflect</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 二つの後件で同じ左辺を使えるのは ∧R による。 -/</span></span>
+<span class="code-line" id="Transform-closure"><span class="keyword">def</span> closure : Seq [f,f] (M (plus P)) :=</span>
+<span class="code-line">  <span class="keyword">let</span> weaker : Seq [fourth H,f,f] (T (y u)) :=</span>
+<span class="code-line">    .mulL (.wl [sq H] (swap (.wl [f] (swap back))))</span>
+<span class="code-line">  .allR (stepBody (plus P)) 1 rfl</span>
+<span class="code-line">    (.impR (.cut threshold (.meetR (squarePair forward) weaker)))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 始点への具体化から T(a),T(P(D)),T(P(D)) ⇒ Q(P(s(D)))。 -/</span></span>
+<span class="code-line" id="Transform-first"><span class="keyword">def</span> first : Seq [f,f,f] (.mem D (plus P)) :=</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [A,T (.mem D P)] (sq (.mem (s D) P)) :=</span>
+<span class="code-line">    .meetL₂ _ (.allL (stepBody P) D (.impL (.id _) (.meetL₁ _ (.id _))))</span>
+<span class="code-line">  <span class="keyword">let</span> p : Seq [f] (T (.mem D P)) := mono (left _ _)</span>
+<span class="code-line">  <span class="keyword">let</span> point : Seq [A,f] (sq (.mem (s D) P)) := swap (.cut p (swap d))</span>
+<span class="code-line">  .memR _ _ (mapT point)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- T(a_D(P)) 三個から、変換した述語の始点と閉性を得る。 -/</span></span>
+<span class="code-line" id="Transform-transform"><span class="keyword">def</span> transform : Seq [f,f,f] (a D (plus P)) :=</span>
+<span class="code-line">  .meetR first (.wl [f] closure)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet.Short</span>
+</code></pre>
+<div class="jump-nodes"><strong>Proof tree</strong><a href="proof.html#node-315">transform <small>#315</small></a><a href="proof.html#node-313">closure <small>#313</small></a></div>
+    </div>
+<div class="source-file" id="Diagonal">
+      <div class="source-bar"><h3>MTLSet/Short/Diagonal.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Short/Diagonal.lean" download="Diagonal.lean" aria-label="Save Diagonal.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Short/Diagonal.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Short.Rules</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># 一つの閉性条件だけを使う対角集合</span></span>
+<span class="code-line"><span class="comment"></span></span>
+<span class="code-line"><span class="comment">y(u) = u ∈ u。Q(A) = T(A²) とおき、項 s(u) と P⁺ で同じ操作を行う。</span></span>
+<span class="code-line"><span class="comment">条件 M(P) はすべての u に対して T(P(u)) → (P(s(u))² ∧ T(y(u))) を要求する。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet.Short</span>
+<span class="code-line"><span class="keyword">variable</span> {n : Nat}</span>
+<span class="code-line"></span>
+<span class="code-line" id="Diagonal-Q"><span class="keyword">def</span> Q (A : Formula n) := T (sq A)</span>
+<span class="code-line" id="Diagonal-y"><span class="keyword">def</span> y (u : Term n) := Formula.mem u u</span>
+<span class="code-line" id="Diagonal-s"><span class="keyword">def</span> s (u : Term n) := Term.set (Q (y (u.rename Fin.succ)))</span>
+<span class="code-line" id="Diagonal-plus"><span class="keyword">def</span> plus (p : Term n) := Term.set (Q (.mem (s (.bound 0)) (p.rename Fin.succ)))</span>
+<span class="code-line" id="Diagonal-J"><span class="keyword">def</span> J : Tm := .set (fourth (y (.bound 0)))</span>
+<span class="code-line"></span>
+<span class="code-line" id="Diagonal-step"><span class="keyword">def</span> step (p u : Term n) : Formula n :=</span>
+<span class="code-line">  .imp (T (.mem u p)) (.meet (sq (.mem (s u) p)) (T (y u)))</span>
+<span class="code-line"></span>
+<span class="code-line" id="Diagonal-stepBody"><span class="keyword">def</span> stepBody (p : Term n) := step (p.rename Fin.succ) (.bound 0)</span>
+<span class="code-line" id="Diagonal-M"><span class="keyword">def</span> M (p : Term n) := Formula.all (stepBody p)</span>
+<span class="code-line" id="Diagonal-a"><span class="keyword">def</span> a (v p : Term n) := Formula.meet (.mem v p) (M p)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- U(v) = ∀P (a_v(P) → ¬a_v(P))。 -/</span></span>
+<span class="code-line" id="Diagonal-testBody"><span class="keyword">def</span> testBody (v : Term n) := low (a (v.rename Fin.succ) (.bound 0))</span>
+<span class="code-line" id="Diagonal-U"><span class="keyword">def</span> U (v : Term n) := Formula.all (testBody v)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- D 自身を代入すると、x = D ∈ D の本体は F(U(D))²。 -/</span></span>
+<span class="code-line" id="Diagonal-F"><span class="keyword">def</span> F (B : Formula n) := Formula.imp (low B) B</span>
+<span class="code-line" id="Diagonal-diagonal"><span class="keyword">def</span> diagonal : Body := sq (F (U (.bound 0)))</span>
+<span class="code-line" id="Diagonal-D"><span class="keyword">def</span> D : Tm := .set diagonal</span>
+<span class="code-line" id="Diagonal-x"><span class="keyword">def</span> x := y D</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 二つの固有変数</span></span>
+<span class="code-line" id="Diagonal-P"><span class="keyword">def</span> P : Tm := .free 0</span>
+<span class="code-line" id="Diagonal-u"><span class="keyword">def</span> u : Tm := .free 1</span>
+<span class="code-line" id="Diagonal-A"><span class="keyword">def</span> A := a D P</span>
+<span class="code-line" id="Diagonal-f"><span class="keyword">def</span> f := T A</span>
+<span class="code-line" id="Diagonal-H"><span class="keyword">def</span> H := T (.mem (s u) P)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/- 以下の三つはいずれも T を m 回適用した X² から T(X) の n 乗を得る。</span></span>
+<span class="code-line"><span class="comment">   X と ¬X の比較で、低い側を最大 2^m 回、高い側を n 回使う。</span></span>
+<span class="code-line"><span class="comment">   式の途中の所属を memL で直接開く。 -/</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- (m,n) = (2,4)。P⁺(u) を開くと Q(P(s(u)))。 -/</span></span>
+<span class="code-line" id="Diagonal-threshold"><span class="keyword">def</span> threshold : Seq [T (.mem u (plus P))] (fourth H) :=</span>
+<span class="code-line">  <span class="keyword">let</span> B := Formula.mem (s u) P</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [.mem u (plus P),low B,low B] .zero :=</span>
+<span class="code-line">    .memL _ _ (liftZero (base B))</span>
+<span class="code-line">  conclude 4 (many B 4 (double (double (.id H)))) (liftZero d)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- (m,n) = (3,1)。低い側で 0 まで落とす代わりに Q(B) ⇒ T(B) を使う。</span></span>
+<span class="code-line"><span class="comment">    外側の T を二段だけ外すので L(B) は 4+2 個で足りる。 -/</span></span>
+<span class="code-line" id="Diagonal-reflect"><span class="keyword">def</span> reflect : Seq [T (T (y (s u)))] (T (y u)) :=</span>
+<span class="code-line">  <span class="keyword">let</span> B := y u</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [y (s u),low B,low B] .zero := .memL _ _ (liftZero (base B))</span>
+<span class="code-line">  <span class="keyword">let</span> inner : Seq [y (s u)] (T B) := .memL _ _ (mono (half B))</span>
+<span class="code-line">  <span class="keyword">let</span> h : Seq [T (y (s u)),low B,low B] (T B) :=</span>
+<span class="code-line">    .impL (Γ := [low B,low B]) (.impR d) inner</span>
+<span class="code-line">  <span class="keyword">let</span> g : Seq (T (T (y (s u))) :: List.replicate 6 (low B)) (T B) :=</span>
+<span class="code-line">    .impL (Γ := List.replicate 4 (low B)) (Δ := [low B,low B]) (.impR (liftZero d)) h</span>
+<span class="code-line">  remove (pl B) (.id _) 6 (.ex List.perm_append_comm g)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- (m,n) = (1,8)。J(u) を開くと (y(u)²)²。 -/</span></span>
+<span class="code-line" id="Diagonal-expand"><span class="keyword">def</span> expand : Seq [T (.mem u J)] (sq (fourth (Q (y u)))) :=</span>
+<span class="code-line">  <span class="keyword">let</span> B := sq (y u)</span>
+<span class="code-line">  <span class="keyword">let</span> d : Seq [.mem u J,low B] .zero := .memL _ _ (base B)</span>
+<span class="code-line">  conclude 2 (eight B) (liftZero d)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet.Short</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Rules">
+      <div class="source-bar"><h3>MTLSet/Short/Rules.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Short/Rules.lean" download="Rules.lean" aria-label="Save Rules.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Short/Rules.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Calculus</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># 証明で使う導出の組み立て方</span></span>
+<span class="code-line"><span class="comment">`Seq Γ A` は元の計算の Γ ⇒ A の導出木。</span></span>
+<span class="code-line"><span class="comment">T(A) は ¬A → A、low(A) は A → ¬A。前線形性で A と ¬A を比較する。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet.Short</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-Seq"><span class="keyword">abbrev</span> Seq (Γ : Context) (A : Fm) := Derivation Γ (some A)</span>
+<span class="code-line" id="Rules-sq"><span class="keyword">def</span> sq {n} (A : Formula n) := Formula.mul A A</span>
+<span class="code-line" id="Rules-fourth"><span class="keyword">def</span> fourth {n} (A : Formula n) := sq (sq A)</span>
+<span class="code-line" id="Rules-T"><span class="keyword">def</span> T {n} (A : Formula n) := Formula.imp A.neg A</span>
+<span class="code-line" id="Rules-low"><span class="keyword">def</span> low {n} (A : Formula n) := Formula.imp A A.neg</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">variable</span> {A B C X Y : Fm} {Γ : Context}</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-swap"><span class="keyword">def</span> swap (d : Seq (A :: B :: Γ) C) : Seq (B :: A :: Γ) C :=</span>
+<span class="code-line">  .ex (.swap _ _ _) d</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-thenD"><span class="keyword">def</span> thenD (d : Seq Γ A) (e : Seq [A] B) : Seq Γ B :=</span>
+<span class="code-line">  <span class="keyword">by</span> simpa <span class="keyword">only</span> [List.append_nil] <span class="keyword">using</span> Derivation.cut d e</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-left"><span class="keyword">def</span> left (A B : Fm) : Seq [.meet A B] A := .meetL₁ B (.id A)</span>
+<span class="code-line" id="Rules-half"><span class="keyword">def</span> half (A : Fm) : Seq [sq A] A := .mulL (.wl [A] (.id A))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- A,Γ ⇒ B から T(A),Γ,Γ ⇒ T(B)。Γ は二回必要になる。 -/</span></span>
+<span class="code-line" id="Rules-mapT"><span class="keyword">def</span> mapT (d : Seq (A :: Γ) B) : Seq (T A :: (Γ ++ Γ)) (T B) :=</span>
+<span class="code-line">  <span class="keyword">let</span> contra : Seq (B.neg :: Γ) A.neg :=</span>
+<span class="code-line">    .impR (swap (<span class="keyword">by</span> simpa <span class="keyword">only</span> [List.append_nil, Formula.neg] <span class="keyword">using</span></span>
+<span class="code-line">      Derivation.impL d (.id .zero)))</span>
+<span class="code-line">  .impR (swap (.impL contra d))</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-mono"><span class="keyword">def</span> mono (d : Seq [A] B) : Seq [T A] (T B) := mapT d</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-casesOf"><span class="keyword">def</span> casesOf (s : Seq [] (.join X Y)) (l : Seq (X :: Γ) C)</span>
+<span class="code-line">    (h : Seq (Y :: Γ) C) : Seq Γ C :=</span>
+<span class="code-line">  .cut s (.joinL l h)</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-pl"><span class="keyword">def</span> pl (A : Fm) : Seq [] (.join (low A) (T A)) := .pl A A.neg</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 低い枝では A² が矛盾を与える。 -/</span></span>
+<span class="code-line" id="Rules-base"><span class="keyword">def</span> base (A : Fm) : Seq [sq A, low A] .zero :=</span>
+<span class="code-line">  .mulL (.ex (List.perm_middle (l₁ := [A,A]) (l₂ := [])).symm</span>
+<span class="code-line">    (.impL (Γ := [A]) (Δ := [A]) (.id A) (.impL (.id A) (.id .zero))))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- A,Γ ⇒ 0 を二度使い T(A),Γ,Γ ⇒ 0 を得る。 -/</span></span>
+<span class="code-line" id="Rules-liftZero"><span class="keyword">def</span> liftZero (d : Seq (A :: Γ) .zero) : Seq (T A :: (Γ ++ Γ)) .zero :=</span>
+<span class="code-line">  .impL (.impR d) d</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- Y の直後に仮定を追加する。空のときは導出をそのまま返す。 -/</span></span>
+<span class="code-line" id="Rules-weakenAfter"><span class="keyword">def</span> weakenAfter (xs : Context) (d : Seq (Y :: Γ) C) : Seq (Y :: (xs ++ Γ)) C :=</span>
+<span class="code-line">  <span class="keyword">match</span> xs <span class="keyword">with</span></span>
+<span class="code-line">  | [] =&gt; d</span>
+<span class="code-line">  | x :: rest =&gt; .ex List.perm_middle (.wl (x :: rest) d)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 前線形性などの ⇒ X ∨ Y を n 回使い、X を一個ずつ除く。</span></span>
+<span class="code-line"><span class="comment">    右枝 r にはその時点で残っている X の個数を渡す。 -/</span></span>
+<span class="code-line" id="Rules-removeWith"><span class="keyword">def</span> removeWith (s : Seq [] (.join X Y))</span>
+<span class="code-line">    (r : ∀ n, Seq (Y :: (List.replicate n X ++ Γ)) C) :</span>
+<span class="code-line">    (n : Nat) → Seq (List.replicate n X ++ Γ) C → Seq Γ C</span>
+<span class="code-line">  | 0, d =&gt; d</span>
+<span class="code-line">  | n+1, d =&gt; removeWith s r n (casesOf s d (r n))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- Y だけで結論が得られる場合は、右枝の残りの仮定は弱化で補う。 -/</span></span>
+<span class="code-line" id="Rules-remove"><span class="keyword">def</span> remove (s : Seq [] (.join X Y)) (r : Seq [Y] C) (n : Nat)</span>
+<span class="code-line">    (d : Seq (List.replicate n X ++ Γ) C) : Seq Γ C :=</span>
+<span class="code-line">  removeWith s (<span class="keyword">fun</span> k =&gt; <span class="keyword">by</span></span>
+<span class="code-line">    simpa <span class="keyword">only</span> [List.append_nil] <span class="keyword">using</span> weakenAfter (List.replicate k X ++ Γ) r) n d</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- B と X が n 個あれば矛盾する場合、⇒ X ∨ Y を n 回使い B ⇒ Y とする。 -/</span></span>
+<span class="code-line" id="Rules-conclude"><span class="keyword">def</span> conclude (n : Nat) (s : Seq [] (.join X Y))</span>
+<span class="code-line">    (d : Seq (B :: List.replicate n X) .zero) : Seq [B] Y :=</span>
+<span class="code-line">  <span class="keyword">let</span> e : Seq (B :: List.replicate n X) Y := <span class="keyword">by</span></span>
+<span class="code-line">    simpa <span class="keyword">only</span> [List.append_nil] <span class="keyword">using</span> Derivation.wr Y (Derivation.cut d .zeroL)</span>
+<span class="code-line">  remove s (.id Y) n (.ex List.perm_append_comm e)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 仮定 n 個をそれぞれ二組並べる。 -/</span></span>
+<span class="code-line" id="Rules-double"><span class="keyword">def</span> double (d : Seq Γ A) : Seq (Γ ++ Γ) (sq A) := .mulR d d</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- ⇒ low(A) ∨ T(A)ⁿ。右の積を n 個の同一性から作り、</span></span>
+<span class="code-line"><span class="comment">前線形性により各仮定を使い切る。 -/</span></span>
+<span class="code-line" id="Rules-many"><span class="keyword">def</span> many (A : Fm) (n : Nat) (h : Seq (List.replicate n (T A)) B) :</span>
+<span class="code-line">    Seq [] (.join (low A) B) :=</span>
+<span class="code-line">  remove (Derivation.pl A.neg A) (.joinR₁ _ (.id _)) n</span>
+<span class="code-line">    (<span class="keyword">by</span> simpa <span class="keyword">only</span> [List.append_nil, T] <span class="keyword">using</span> Derivation.joinR₂ (low A) h)</span>
+<span class="code-line"></span>
+<span class="code-line" id="Rules-eight"><span class="keyword">def</span> eight (A : Fm) := many A 8 (double (double (double (.id (T A)))))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet.Short</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Calculus">
+      <div class="source-bar"><h3>MTLSet/Calculus.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Calculus.lean" download="Calculus.lean" aria-label="Save Calculus.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Calculus.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Substitution</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># FLew に前線形性・全称・無制限内包を加えたシークエント計算</span></span>
+<span class="code-line"><span class="comment"></span></span>
+<span class="code-line"><span class="comment">左辺は重複を保つリスト。交換は置換で表し、縮約規則は置かない。</span></span>
+<span class="code-line"><span class="comment">右辺は空か式一つ。主式を左辺の先頭に書く規則では、必要に応じて交換を使う。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line" id="Calculus-Context"><span class="keyword">abbrev</span> Context := List Fm</span>
+<span class="code-line" id="Calculus-Succedent"><span class="keyword">abbrev</span> Succedent := Option Fm</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- ∀R の固有変数条件。x が結論の左辺と全称式のいずれにも自由に現れない。 -/</span></span>
+<span class="code-line" id="Calculus-eigenOK"><span class="keyword">def</span> eigenOK (x : Nat) (Γ : Context) (A : Body) : Bool :=</span>
+<span class="code-line">  Γ.all (Formula.fresh x) &amp;&amp; A.fresh x</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- Γ ⇒ π の有限な導出木。各コンストラクタが最後に適用した規則を表す。 -/</span></span>
+<span class="code-line" id="Calculus-Derivation"><span class="keyword">inductive</span> Derivation : Context → Succedent → Type <span class="keyword">where</span></span>
+<span class="code-line">  <span class="comment">-- 同一性、カット、交換、左右の弱化</span></span>
+<span class="code-line">  | id (A : Fm) : Derivation [A] (some A)</span>
+<span class="code-line">  | cut {Γ Δ : Context} {π : Succedent} {A : Fm} :</span>
+<span class="code-line">      Derivation Γ (some A) → Derivation (A :: Δ) π →</span>
+<span class="code-line">      Derivation (Γ ++ Δ) π</span>
+<span class="code-line">  | ex {Γ Δ : Context} {π : Succedent} :</span>
+<span class="code-line">      List.Perm Γ Δ → Derivation Γ π → Derivation Δ π</span>
+<span class="code-line">  | wl (Γ : Context) {Δ : Context} {π : Succedent} :</span>
+<span class="code-line">      Derivation Δ π → Derivation (Γ ++ Δ) π</span>
+<span class="code-line">  | wr (B : Fm) {Γ : Context} :</span>
+<span class="code-line">      Derivation Γ none → Derivation Γ (some B)</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">-- 定数。空の右辺 none と、式 0 を置いた右辺 some .zero を区別する。</span></span>
+<span class="code-line">  | zeroL : Derivation [.zero] none</span>
+<span class="code-line">  | zeroR {Γ : Context} :</span>
+<span class="code-line">      Derivation Γ none → Derivation Γ (some .zero)</span>
+<span class="code-line">  | oneL {Γ : Context} {π : Succedent} :</span>
+<span class="code-line">      Derivation Γ π → Derivation (.one :: Γ) π</span>
+<span class="code-line">  | oneR : Derivation [] (some .one)</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">-- 乗法的連言 ⊗ と含意 →。二前提規則では左辺を連結する。</span></span>
+<span class="code-line">  | mulL {Γ : Context} {π : Succedent} {A B : Fm} :</span>
+<span class="code-line">      Derivation (A :: B :: Γ) π → Derivation (.mul A B :: Γ) π</span>
+<span class="code-line">  | mulR {Γ Δ : Context} {A B : Fm} :</span>
+<span class="code-line">      Derivation Γ (some A) → Derivation Δ (some B) →</span>
+<span class="code-line">      Derivation (Γ ++ Δ) (some (.mul A B))</span>
+<span class="code-line">  | impL {Γ Δ : Context} {π : Succedent} {A B : Fm} :</span>
+<span class="code-line">      Derivation Γ (some A) → Derivation (B :: Δ) π →</span>
+<span class="code-line">      Derivation (.imp A B :: (Γ ++ Δ)) π</span>
+<span class="code-line">  | impR {Γ : Context} {A B : Fm} :</span>
+<span class="code-line">      Derivation (A :: Γ) (some B) → Derivation Γ (some (.imp A B))</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">-- 加法的連言 ∧ と選言 ∨。二前提規則では同じ Γ を使う。</span></span>
+<span class="code-line">  | meetL₁ (B : Fm) {Γ : Context} {π : Succedent} {A : Fm} :</span>
+<span class="code-line">      Derivation (A :: Γ) π → Derivation (.meet A B :: Γ) π</span>
+<span class="code-line">  | meetL₂ (A : Fm) {Γ : Context} {π : Succedent} {B : Fm} :</span>
+<span class="code-line">      Derivation (B :: Γ) π → Derivation (.meet A B :: Γ) π</span>
+<span class="code-line">  | meetR {Γ : Context} {A B : Fm} :</span>
+<span class="code-line">      Derivation Γ (some A) → Derivation Γ (some B) →</span>
+<span class="code-line">      Derivation Γ (some (.meet A B))</span>
+<span class="code-line">  | joinL {Γ : Context} {π : Succedent} {A B : Fm} :</span>
+<span class="code-line">      Derivation (A :: Γ) π → Derivation (B :: Γ) π →</span>
+<span class="code-line">      Derivation (.join A B :: Γ) π</span>
+<span class="code-line">  | joinR₁ (B : Fm) {Γ : Context} {A : Fm} :</span>
+<span class="code-line">      Derivation Γ (some A) → Derivation Γ (some (.join A B))</span>
+<span class="code-line">  | joinR₂ (A : Fm) {Γ : Context} {B : Fm} :</span>
+<span class="code-line">      Derivation Γ (some B) → Derivation Γ (some (.join A B))</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">-- 前線形性は開いた式にも適用できる論理公理。</span></span>
+<span class="code-line">  | pl (A B : Fm) :</span>
+<span class="code-line">      Derivation [] (some (.prelinearity A B))</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">-- 全称。∀L の t は自由変数を含む内包項でもよい。</span></span>
+<span class="code-line">  | allL (A : Body) (t : Tm) {Γ : Context} {π : Succedent} :</span>
+<span class="code-line">      Derivation (A.instantiate t :: Γ) π → Derivation (.all A :: Γ) π</span>
+<span class="code-line">  | allR (A : Body) (x : Nat) {Γ : Context} :</span>
+<span class="code-line">      eigenOK x Γ A = true → Derivation Γ (some (A.instantiate (.free x))) →</span>
+<span class="code-line">      Derivation Γ (some (.all A))</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">-- 所属。A[t/x] と t ∈ {x | A} を左右それぞれの規則で結ぶ。</span></span>
+<span class="code-line">  | memL (A : Body) (t : Tm) {Γ : Context} {π : Succedent} :</span>
+<span class="code-line">      Derivation (A.instantiate t :: Γ) π →</span>
+<span class="code-line">      Derivation (.mem t (.set A) :: Γ) π</span>
+<span class="code-line">  | memR (A : Body) (t : Tm) {Γ : Context} :</span>
+<span class="code-line">      Derivation Γ (some (A.instantiate t)) →</span>
+<span class="code-line">      Derivation Γ (some (.mem t (.set A)))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- Γ ⇒ π を結論とする導出木が存在する。 -/</span></span>
+<span class="code-line" id="Calculus-Derives"><span class="keyword">def</span> Derives (Γ : Context) (π : Succedent) : Prop :=</span>
+<span class="code-line">  Nonempty (Derivation Γ π)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 仮定なしで A が導出できる。 -/</span></span>
+<span class="code-line" id="Calculus-Provable"><span class="keyword">def</span> Provable (A : Fm) : Prop := Derives [] (some A)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Substitution">
+      <div class="source-bar"><h3>MTLSet/Substitution.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Substitution.lean" download="Substitution.lean" aria-label="Save Substitution.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Substitution.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Syntax</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># 変数捕獲を避ける代入</span></span>
+<span class="code-line"><span class="comment"></span></span>
+<span class="code-line"><span class="comment">束縛子の下に入るたびに、新しい添字 0 を保存して、それまでの外側の添字を</span></span>
+<span class="code-line"><span class="comment">一つ増やす。代入項が内包を含むときは、その内包自身が束縛する添字を保存する。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">variable</span> {m n : Nat}</span>
+<span class="code-line"></span>
+<span class="code-line" id="Substitution-underBinder"><span class="keyword">private</span> <span class="keyword">def</span> underBinder (ρ : Fin m → Fin n) : Fin (m + 1) → Fin (n + 1) :=</span>
+<span class="code-line">  Fin.cases 0 (<span class="keyword">fun</span> i =&gt; (ρ i).succ)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">mutual</span></span>
+<span class="code-line">  <span class="comment">/-- 外側の束縛子への参照を付け替える。 -/</span></span>
+<span class="code-line" id="Substitution-Term.rename">  <span class="keyword">def</span> Term.rename {m n : Nat} (ρ : Fin m → Fin n) : Term m → Term n</span>
+<span class="code-line">    | .free x =&gt; .free x</span>
+<span class="code-line">    | .bound i =&gt; .bound (ρ i)</span>
+<span class="code-line">    | .set A =&gt; .set (A.rename (underBinder ρ))</span>
+<span class="code-line"></span>
+<span class="code-line" id="Substitution-Formula.rename">  <span class="keyword">def</span> Formula.rename {m n : Nat} (ρ : Fin m → Fin n) : Formula m → Formula n</span>
+<span class="code-line">    | .mem t u =&gt; .mem (t.rename ρ) (u.rename ρ)</span>
+<span class="code-line">    | .zero =&gt; .zero</span>
+<span class="code-line">    | .one =&gt; .one</span>
+<span class="code-line">    | .mul A B =&gt; .mul (A.rename ρ) (B.rename ρ)</span>
+<span class="code-line">    | .meet A B =&gt; .meet (A.rename ρ) (B.rename ρ)</span>
+<span class="code-line">    | .join A B =&gt; .join (A.rename ρ) (B.rename ρ)</span>
+<span class="code-line">    | .imp A B =&gt; .imp (A.rename ρ) (B.rename ρ)</span>
+<span class="code-line">    | .all A =&gt; .all (A.rename (underBinder ρ))</span>
+<span class="code-line"><span class="keyword">end</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 深さ m の変数を深さ n の項で同時に置き換える指定。 -/</span></span>
+<span class="code-line" id="Substitution-Subst"><span class="keyword">structure</span> Subst (m n : Nat) <span class="keyword">where</span></span>
+<span class="code-line">  free  : Nat → Term n</span>
+<span class="code-line">  bound : Fin m → Term n</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 全称量化子と内包のどちらの下でも、同じ操作で代入を持ち上げる。 -/</span></span>
+<span class="code-line" id="Substitution-Subst.lift"><span class="keyword">def</span> Subst.lift (σ : Subst m n) : Subst (m + 1) (n + 1) <span class="keyword">where</span></span>
+<span class="code-line">  free x := (σ.free x).rename Fin.succ</span>
+<span class="code-line">  bound := Fin.cases (.bound 0) (<span class="keyword">fun</span> i =&gt; (σ.bound i).rename Fin.succ)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">mutual</span></span>
+<span class="code-line" id="Substitution-Term.subst">  <span class="keyword">def</span> Term.subst {m n : Nat} (σ : Subst m n) : Term m → Term n</span>
+<span class="code-line">    | .free x =&gt; σ.free x</span>
+<span class="code-line">    | .bound i =&gt; σ.bound i</span>
+<span class="code-line">    | .set A =&gt; .set (A.subst σ.lift)</span>
+<span class="code-line"></span>
+<span class="code-line" id="Substitution-Formula.subst">  <span class="keyword">def</span> Formula.subst {m n : Nat} (σ : Subst m n) : Formula m → Formula n</span>
+<span class="code-line">    | .mem t u =&gt; .mem (t.subst σ) (u.subst σ)</span>
+<span class="code-line">    | .zero =&gt; .zero</span>
+<span class="code-line">    | .one =&gt; .one</span>
+<span class="code-line">    | .mul A B =&gt; .mul (A.subst σ) (B.subst σ)</span>
+<span class="code-line">    | .meet A B =&gt; .meet (A.subst σ) (B.subst σ)</span>
+<span class="code-line">    | .join A B =&gt; .join (A.subst σ) (B.subst σ)</span>
+<span class="code-line">    | .imp A B =&gt; .imp (A.subst σ) (B.subst σ)</span>
+<span class="code-line">    | .all A =&gt; .all (A.subst σ.lift)</span>
+<span class="code-line"><span class="keyword">end</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 直近の束縛子を取り除き、対応する変数を t にする。 -/</span></span>
+<span class="code-line" id="Substitution-Subst.single"><span class="keyword">def</span> Subst.single (t : Term n) : Subst (n + 1) n <span class="keyword">where</span></span>
+<span class="code-line">  free := .free</span>
+<span class="code-line">  bound := Fin.cases t Term.bound</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- ∀L, ∀R, ∈L, ∈R で共通に使う本体の代入 A[t/x]。 -/</span></span>
+<span class="code-line" id="Substitution-Formula.instantiate"><span class="keyword">def</span> Formula.instantiate (A : Formula (n + 1)) (t : Term n) : Formula n :=</span>
+<span class="code-line">  A.subst (.single t)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 自由変数 x だけを t に置き換える。 -/</span></span>
+<span class="code-line" id="Substitution-Subst.replace"><span class="keyword">def</span> Subst.replace (x : Nat) (t : Term n) : Subst n n <span class="keyword">where</span></span>
+<span class="code-line">  free y := <span class="keyword">if</span> y = x <span class="keyword">then</span> t <span class="keyword">else</span> .free y</span>
+<span class="code-line">  bound := .bound</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 自由変数 x を、新たに導入する束縛子への参照に変える。 -/</span></span>
+<span class="code-line" id="Substitution-Subst.bindFree"><span class="keyword">def</span> Subst.bindFree (x : Nat) : Subst n (n + 1) <span class="keyword">where</span></span>
+<span class="code-line">  free y := <span class="keyword">if</span> y = x <span class="keyword">then</span> .bound 0 <span class="keyword">else</span> .free y</span>
+<span class="code-line">  bound i := .bound i.succ</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 名前を使って ∀x A を組み立てる。 -/</span></span>
+<span class="code-line" id="Substitution-Formula.forallVar"><span class="keyword">def</span> Formula.forallVar (x : Nat) (A : Formula n) : Formula n :=</span>
+<span class="code-line">  .all (A.subst (.bindFree x))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 名前を使って内包項 {x | A} を組み立てる。 -/</span></span>
+<span class="code-line" id="Substitution-Term.setOf"><span class="keyword">def</span> Term.setOf (x : Nat) (A : Formula n) : Term n :=</span>
+<span class="code-line">  .set (A.subst (.bindFree x))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Syntax">
+      <div class="source-bar"><h3>MTLSet/Syntax.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet/Syntax.lean" download="Syntax.lean" aria-label="Save Syntax.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet/Syntax.lean"><code><span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># MTL_set の構文</span></span>
+<span class="code-line"><span class="comment"></span></span>
+<span class="code-line"><span class="comment">`n` は外側の束縛子の数。自由変数の名前と束縛変数の添字を区別する。</span></span>
+<span class="code-line"><span class="comment">全称量化子と内包はともに変数を一つ束縛し、添字 0 が最も近い束縛子を指す。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">mutual</span></span>
+<span class="code-line">  <span class="comment">/-- 集合項。内包の本体には任意の論理式を許す。 -/</span></span>
+<span class="code-line" id="Syntax-Term">  <span class="keyword">inductive</span> Term : Nat → Type <span class="keyword">where</span></span>
+<span class="code-line">    | free  {n} : Nat → Term n</span>
+<span class="code-line">    | bound {n} : Fin n → Term n</span>
+<span class="code-line">    | set   {n} : Formula (n + 1) → Term n</span>
+<span class="code-line">    <span class="keyword">deriving</span> Repr, DecidableEq</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">/-- 集合の言語では所属が唯一の原子述語。 -/</span></span>
+<span class="code-line" id="Syntax-Formula">  <span class="keyword">inductive</span> Formula : Nat → Type <span class="keyword">where</span></span>
+<span class="code-line">    | mem  {n} : Term n → Term n → Formula n</span>
+<span class="code-line">    | zero {n} : Formula n</span>
+<span class="code-line">    | one  {n} : Formula n</span>
+<span class="code-line">    | mul  {n} : Formula n → Formula n → Formula n  <span class="comment">-- ⊗</span></span>
+<span class="code-line">    | meet {n} : Formula n → Formula n → Formula n  <span class="comment">-- ∧</span></span>
+<span class="code-line">    | join {n} : Formula n → Formula n → Formula n  <span class="comment">-- ∨</span></span>
+<span class="code-line">    | imp  {n} : Formula n → Formula n → Formula n  <span class="comment">-- →</span></span>
+<span class="code-line">    | all  {n} : Formula (n + 1) → Formula n</span>
+<span class="code-line">    <span class="keyword">deriving</span> Repr, DecidableEq</span>
+<span class="code-line"><span class="keyword">end</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 最上位の項。自由変数があってもよい。 -/</span></span>
+<span class="code-line" id="Syntax-Tm"><span class="keyword">abbrev</span> Tm := Term 0</span>
+<span class="code-line"><span class="comment">/-- シークエントに置ける式。自由変数があってもよい。 -/</span></span>
+<span class="code-line" id="Syntax-Fm"><span class="keyword">abbrev</span> Fm := Formula 0</span>
+<span class="code-line"><span class="comment">/-- 最上位の全称式と内包項の本体。 -/</span></span>
+<span class="code-line" id="Syntax-Body"><span class="keyword">abbrev</span> Body := Formula 1</span>
+<span class="code-line"></span>
+<span class="code-line" id="Syntax-Formula.neg"><span class="keyword">def</span> Formula.neg {n} (A : Formula n) : Formula n := .imp A .zero</span>
+<span class="code-line"></span>
+<span class="code-line" id="Syntax-Formula.equiv"><span class="keyword">def</span> Formula.equiv {n} (A B : Formula n) : Formula n :=</span>
+<span class="code-line">  .meet (.imp A B) (.imp B A)</span>
+<span class="code-line"></span>
+<span class="code-line" id="Syntax-Formula.prelinearity"><span class="keyword">def</span> Formula.prelinearity {n} (A B : Formula n) : Formula n :=</span>
+<span class="code-line">  .join (.imp A B) (.imp B A)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">mutual</span></span>
+<span class="code-line">  <span class="comment">/-- 自由変数 x が項に出現しないか。内包の本体も調べる。 -/</span></span>
+<span class="code-line" id="Syntax-Term.fresh">  <span class="keyword">def</span> Term.fresh {n} (x : Nat) : Term n → Bool</span>
+<span class="code-line">    | .free y =&gt; x != y</span>
+<span class="code-line">    | .bound _ =&gt; true</span>
+<span class="code-line">    | .set A =&gt; A.fresh x</span>
+<span class="code-line"></span>
+<span class="code-line">  <span class="comment">/-- 自由変数 x が式に出現しないか。束縛添字は名前 x と衝突しない。 -/</span></span>
+<span class="code-line" id="Syntax-Formula.fresh">  <span class="keyword">def</span> Formula.fresh {n} (x : Nat) : Formula n → Bool</span>
+<span class="code-line">    | .mem t u =&gt; t.fresh x &amp;&amp; u.fresh x</span>
+<span class="code-line">    | .zero | .one =&gt; true</span>
+<span class="code-line">    | .mul A B | .meet A B | .join A B | .imp A B =&gt; A.fresh x &amp;&amp; B.fresh x</span>
+<span class="code-line">    | .all A =&gt; A.fresh x</span>
+<span class="code-line"><span class="keyword">end</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="MTLSet">
+      <div class="source-bar"><h3>MTLSet.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/MTLSet.lean" download="MTLSet.lean" aria-label="Save MTLSet.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for MTLSet.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet.Calculus</span>
+<span class="code-line"><span class="keyword">import</span> MTLSet.Contradiction</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-! MTL_set のシークエント計算と、空の左辺から 0 を導く証明木。</span></span>
+<span class="code-line"><span class="comment">    体系の定義だけを使う場合は `import MTLSet.Calculus`。 -/</span></span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Tests">
+      <div class="source-bar"><h3>Tests.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/Tests.lean" download="Tests.lean" aria-label="Save Tests.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for Tests.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-! 構文操作、推論規則、導出木の結論と公理依存を検査する。 -/</span></span>
+<span class="code-line"><span class="keyword">open</span> MTLSet</span>
+<span class="code-line"><span class="keyword">namespace</span> MTLSet.Tests</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- C(y) = {w | y ∈ w}。名前 0 は添字 0 と区別される。</span></span>
+<span class="code-line" id="Tests-c"><span class="keyword">private</span> <span class="keyword">def</span> c (y : Nat) : Tm := .set (.mem (.free y) (.bound 0))</span>
+<span class="code-line"></span>
+<span class="code-line">#guard Term.setOf 0 (.mem (.free 1) (.free 0) : Fm) == c 1</span>
+<span class="code-line">#guard (c 1).subst (.replace 1 (.free 0)) == c 0</span>
+<span class="code-line">#guard (c 0).fresh 1</span>
+<span class="code-line">#guard !(c 0).fresh 0</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- x ↦ ∀y (x ∈ {z | y ∈ z ∧ x ∈ z})。両方の束縛子を越えて C(0) を入れる。</span></span>
+<span class="code-line" id="Tests-nested"><span class="keyword">private</span> <span class="keyword">def</span> nested : Body :=</span>
+<span class="code-line">  .all (.mem (.bound 1)</span>
+<span class="code-line">    (.set (.meet (.mem (.bound 1) (.bound 0)) (.mem (.bound 2) (.bound 0)))))</span>
+<span class="code-line"></span>
+<span class="code-line" id="Tests-expected"><span class="keyword">private</span> <span class="keyword">def</span> expected : Fm :=</span>
+<span class="code-line">  .all (.mem (.set (.mem (.free 0) (.bound 0)))</span>
+<span class="code-line">    (.set (.meet (.mem (.bound 1) (.bound 0))</span>
+<span class="code-line">                 (.mem (.set (.mem (.free 0) (.bound 0))) (.bound 0)))))</span>
+<span class="code-line"></span>
+<span class="code-line">#guard nested.instantiate (c 0) == expected</span>
+<span class="code-line">#guard Formula.forallVar 3 (nested.instantiate (.free 3)) == .all nested</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 深さ 1 の外側の変数を代入する。内側の ∀ に捕獲されず、添字が 1 になる。</span></span>
+<span class="code-line" id="Tests-inner"><span class="keyword">private</span> <span class="keyword">def</span> inner : Formula 2 := .all (.mem (.bound 1) (.bound 0))</span>
+<span class="code-line">#guard inner.instantiate (.bound 0) == .all (.mem (.bound 1) (.bound 0))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- ∀R の結論の左右それぞれで、内包内部まで固有変数条件を調べる。</span></span>
+<span class="code-line" id="Tests-paramBody"><span class="keyword">private</span> <span class="keyword">def</span> paramBody : Body :=</span>
+<span class="code-line">  .mem (.bound 0) (.set (.mem (.free 7) (.bound 0)))</span>
+<span class="code-line"></span>
+<span class="code-line">#guard eigenOK 0 [] paramBody</span>
+<span class="code-line">#guard !(eigenOK 7 [] paramBody)</span>
+<span class="code-line">#guard !(eigenOK 0 [.one, expected] paramBody)</span>
+<span class="code-line">#guard eigenOK 1 [.one, expected] paramBody</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 右辺の空と 0、二種類の連言が使う文脈、開いた項・式に対する規則の型。</span></span>
+<span class="code-line">#guard (none : Succedent) != some .zero</span>
+<span class="code-line"><span class="keyword">example</span> (Γ Δ : Context) (A B : Fm) :</span>
+<span class="code-line">    Derivation Γ (some A) → Derivation Δ (some B) →</span>
+<span class="code-line">    Derivation (Γ ++ Δ) (some (.mul A B)) := Derivation.mulR</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">example</span> (Γ : Context) (A B : Fm) :</span>
+<span class="code-line">    Derivation Γ (some A) → Derivation Γ (some B) →</span>
+<span class="code-line">    Derivation Γ (some (.meet A B)) := Derivation.meetR</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">example</span> (Γ : Context) (π : Succedent) :</span>
+<span class="code-line">    Derivation (expected :: Γ) π → Derivation (.all nested :: Γ) π :=</span>
+<span class="code-line">  Derivation.allL nested (c 0)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">example</span> (Γ : Context) :</span>
+<span class="code-line">    Derivation Γ (some expected) →</span>
+<span class="code-line">    Derivation Γ (some (.mem (c 0) (.set nested))) :=</span>
+<span class="code-line">  Derivation.memR nested (c 0)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">example</span> (A B : Fm) :</span>
+<span class="code-line">    Derivation [] (some (.join (.imp A B) (.imp B A))) := Derivation.pl A B</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 反駁の結論を対象言語の型で確認する。</span></span>
+<span class="code-line"><span class="keyword">example</span> : Derivation [] (some .zero) := contradictionTree</span>
+<span class="code-line"><span class="keyword">example</span> : Derivation [] none := emptyTree</span>
+<span class="code-line"><span class="keyword">example</span> : Nonempty (Derivation [] (some .zero)) := MTLSet.contradiction</span>
+<span class="code-line"><span class="keyword">example</span> (A : Fm) : Nonempty (Derivation [] (some A)) := explosion A</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 代入で用いる Fin.cases は propext に依存する。導出で新たな公理を使わない。</span></span>
+<span class="code-line"><span class="comment">/-- info: 'MTLSet.Derivation' depends on axioms: [propext] -/</span></span>
+<span class="code-line">#guard_msgs <span class="keyword">in</span></span>
+<span class="code-line">#print axioms MTLSet.Derivation</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- info: 'MTLSet.contradiction' depends on axioms: [propext] -/</span></span>
+<span class="code-line">#guard_msgs <span class="keyword">in</span></span>
+<span class="code-line">#print axioms MTLSet.contradiction</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- info: 'MTLSet.explosion' depends on axioms: [propext] -/</span></span>
+<span class="code-line">#guard_msgs <span class="keyword">in</span></span>
+<span class="code-line">#print axioms MTLSet.explosion</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> MTLSet.Tests</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Count">
+      <div class="source-bar"><h3>Count.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/Count.lean" download="Count.lean" aria-label="Save Count.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for Count.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment">任意の検算。lean/ で `lake env lean Count.lean` を実行する。</span></span>
+<span class="code-line"><span class="comment">同じ部分木でも現れるたびに数える。結論を証明するための計算には使わない。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">open</span> MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-- 交換以外の節点数と交換の回数を返す。 -/</span></span>
+<span class="code-line" id="Count-countNodes"><span class="keyword">private</span> <span class="keyword">def</span> countNodes {Γ : Context} {π : Succedent} : Derivation Γ π → Nat × Nat</span>
+<span class="code-line">  | .id _ | .pl _ _ | .zeroL | .oneR =&gt; (1, 0)</span>
+<span class="code-line">  | .ex _ h =&gt;</span>
+<span class="code-line">    <span class="keyword">let</span> (u, v) := countNodes h</span>
+<span class="code-line">    (u, v + 1)</span>
+<span class="code-line">  | .wl _ h | .wr _ h | .zeroR h | .oneL h | .mulL h | .impR h</span>
+<span class="code-line">  | .meetL₁ _ h | .meetL₂ _ h | .joinR₁ _ h | .joinR₂ _ h</span>
+<span class="code-line">  | .allL _ _ h | .allR _ _ _ h | .memL _ _ h | .memR _ _ h =&gt;</span>
+<span class="code-line">    <span class="keyword">let</span> (u, v) := countNodes h</span>
+<span class="code-line">    (u + 1, v)</span>
+<span class="code-line">  | .cut h k | .mulR h k | .impL h k | .meetR h k | .joinL h k =&gt;</span>
+<span class="code-line">    <span class="keyword">let</span> (u, v) := countNodes h</span>
+<span class="code-line">    <span class="keyword">let</span> (x, y) := countNodes k</span>
+<span class="code-line">    (u + x + 1, v + y)</span>
+<span class="code-line"></span>
+<span class="code-line">#eval countNodes contradictionTree</span>
+</code></pre>
+
+    </div>
+<div class="source-file" id="Export">
+      <div class="source-bar"><h3>Export.lean</h3><div><button type="button" class="wrap-lines" aria-pressed="false">Wrap lines</button><button type="button" class="copy" aria-live="polite">Copy</button>
+      <a href="../lean/Export.lean" download="Export.lean" aria-label="Save Export.lean"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M10 2v11m-5-5 5 5 5-5M2 13v4h16v-4"/></svg> Save</a></div></div>
+      <pre tabindex="0" aria-label="Source code for Export.lean"><code><span class="code-line"><span class="keyword">import</span> MTLSet</span>
+<span class="code-line"><span class="keyword">import</span> Lean.Data.Json</span>
+<span class="code-line"><span class="keyword">import</span> Std.Data.HashMap</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">/-!</span></span>
+<span class="code-line"><span class="comment"># 短い証明木の書き出し</span></span>
+<span class="code-line"><span class="comment"></span></span>
+<span class="code-line"><span class="comment">`lake env lean --run Export.lean [出力先]` で実行する。</span></span>
+<span class="code-line"><span class="comment">式と節点を子から順に登録し、同一のものは一つの番号を共有する。</span></span>
+<span class="code-line"><span class="comment">ビューアの左辺は多重集合なので、交換だけの節点は省く。</span></span>
+<span class="code-line"><span class="comment">-/</span></span>
+<span class="code-line"><span class="keyword">open</span> Lean MTLSet</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">namespace</span> Export</span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-Tables"><span class="keyword">structure</span> Tables <span class="keyword">where</span></span>
+<span class="code-line">  expr : Array Json := #[]</span>
+<span class="code-line">  nodes : Array Json := #[]</span>
+<span class="code-line">  ids : Std.HashMap Json Nat := {}</span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-Save"><span class="keyword">abbrev</span> Save := StateM Tables Nat</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 式は配列、節点はオブジェクトなので、キーは衝突しない。</span></span>
+<span class="code-line" id="Export-intern"><span class="keyword">def</span> intern (row : Json) : Save := <span class="keyword">do</span></span>
+<span class="code-line">  <span class="keyword">let</span> db ← get</span>
+<span class="code-line">  <span class="keyword">if</span> <span class="keyword">let</span> some i := db.ids[row]? <span class="keyword">then</span> <span class="keyword">return</span> i</span>
+<span class="code-line">  <span class="keyword">let</span> isExpr := <span class="keyword">match</span> row <span class="keyword">with</span> | .arr _ =&gt; true | _ =&gt; false</span>
+<span class="code-line">  <span class="keyword">let</span> i := <span class="keyword">if</span> isExpr <span class="keyword">then</span> db.expr.size <span class="keyword">else</span> db.nodes.size</span>
+<span class="code-line">  modify <span class="keyword">fun</span> s =&gt; { s <span class="keyword">with</span> ids := s.ids.insert row i }</span>
+<span class="code-line">  <span class="keyword">if</span> isExpr <span class="keyword">then</span> modify <span class="keyword">fun</span> s =&gt; { s <span class="keyword">with</span> expr := s.expr.push row }</span>
+<span class="code-line">  <span class="keyword">else</span> modify <span class="keyword">fun</span> s =&gt; { s <span class="keyword">with</span> nodes := s.nodes.push row }</span>
+<span class="code-line">  <span class="keyword">return</span> i</span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-binary"><span class="keyword">def</span> binary (tag : String) (a b : Nat) : Save :=</span>
+<span class="code-line">  intern (.arr #[.str tag, toJson a, toJson b])</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">mutual</span></span>
+<span class="code-line" id="Export-term">  <span class="keyword">def</span> term {n} : Term n → Save</span>
+<span class="code-line">    | .free x =&gt;</span>
+<span class="code-line">      <span class="keyword">let</span> name := <span class="keyword">match</span> x <span class="keyword">with</span> | 0 =&gt; <span class="literal">"P"</span> | 1 =&gt; <span class="literal">"u"</span> | k =&gt; s!<span class="literal">"x{k}"</span></span>
+<span class="code-line">      intern (.arr #[.str <span class="literal">"var"</span>, .str name])</span>
+<span class="code-line">    | .bound i =&gt; intern (.arr #[.str <span class="literal">"b"</span>, toJson i.val])</span>
+<span class="code-line">    | .set A =&gt; <span class="keyword">do</span> intern (.arr #[.str <span class="literal">"set"</span>, toJson (← formula A)])</span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-formula">  <span class="keyword">def</span> formula {n} : Formula n → Save</span>
+<span class="code-line">    | .zero =&gt; intern (.arr #[.str <span class="literal">"zero"</span>])</span>
+<span class="code-line">    | .one =&gt; intern (.arr #[.str <span class="literal">"one"</span>])</span>
+<span class="code-line">    | .mem t u =&gt; <span class="keyword">do</span> binary <span class="literal">"in"</span> (← term t) (← term u)</span>
+<span class="code-line">    | .all A =&gt; <span class="keyword">do</span> intern (.arr #[.str <span class="literal">"all"</span>, toJson (← formula A)])</span>
+<span class="code-line">    | .mul A B =&gt; <span class="keyword">do</span> binary <span class="literal">"mul"</span> (← formula A) (← formula B)</span>
+<span class="code-line">    | .meet A B =&gt; <span class="keyword">do</span> binary <span class="literal">"and"</span> (← formula A) (← formula B)</span>
+<span class="code-line">    | .join A B =&gt; <span class="keyword">do</span> binary <span class="literal">"or"</span> (← formula A) (← formula B)</span>
+<span class="code-line">    | .imp A B =&gt; <span class="keyword">do</span> binary <span class="literal">"imp"</span> (← formula A) (← formula B)</span>
+<span class="code-line"><span class="keyword">end</span></span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-node"><span class="keyword">def</span> node (Γ : Context) (π : Succedent) (rule : String) (pre : List Nat)</span>
+<span class="code-line">    (arg : Option Nat := none) : Save := <span class="keyword">do</span></span>
+<span class="code-line">  <span class="keyword">let</span> ctx := (← Γ.mapM formula).mergeSort</span>
+<span class="code-line">  <span class="keyword">let</span> out ← π.mapM formula</span>
+<span class="code-line">  <span class="keyword">let</span> fields := [(<span class="literal">"rule"</span>, toJson rule), (<span class="literal">"ctx"</span>, toJson ctx),</span>
+<span class="code-line">                 (<span class="literal">"out"</span>, toJson out), (<span class="literal">"pre"</span>, toJson pre)]</span>
+<span class="code-line">  intern (.mkObj (fields ++ arg.toList.map <span class="keyword">fun</span> i =&gt; (<span class="literal">"arg"</span>, toJson i)))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="comment">-- 主式が左辺の先頭にある規則。</span></span>
+<span class="code-line" id="Export-leftNode"><span class="keyword">def</span> leftNode (Γ : Context) (π : Succedent) (rule : String) (pre : List Nat) : Save := <span class="keyword">do</span></span>
+<span class="code-line">  node Γ π rule pre (← Γ.head?.mapM formula)</span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-visit"><span class="keyword">def</span> visit {Γ π} (d : Derivation Γ π) : Save :=</span>
+<span class="code-line">  <span class="keyword">match</span> d <span class="keyword">with</span></span>
+<span class="code-line">  | .ex _ h =&gt; visit h</span>
+<span class="code-line">  | .id _ =&gt; node Γ π <span class="literal">"id"</span> []</span>
+<span class="code-line">  | .pl _ _ =&gt; node Γ π <span class="literal">"PL"</span> []</span>
+<span class="code-line">  | .zeroL =&gt; node Γ π <span class="literal">"zeroL"</span> []</span>
+<span class="code-line">  | .oneR =&gt; node Γ π <span class="literal">"oneR"</span> []</span>
+<span class="code-line">  | .zeroR h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"WR"</span> [← visit h]</span>
+<span class="code-line">  | .oneL h | .wl _ h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"WL"</span> [← visit h]</span>
+<span class="code-line">  | .wr _ h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"WR"</span> [← visit h]</span>
+<span class="code-line">  | .cut h k =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"cut"</span> [← visit h, ← visit k]</span>
+<span class="code-line">  | .impL h k =&gt; <span class="keyword">do</span> leftNode Γ π <span class="literal">"impL"</span> [← visit h, ← visit k]</span>
+<span class="code-line">  | .impR h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"impR"</span> [← visit h]</span>
+<span class="code-line">  | .mulL h =&gt; <span class="keyword">do</span> leftNode Γ π <span class="literal">"mulL"</span> [← visit h]</span>
+<span class="code-line">  | .mulR h k =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"mulR"</span> [← visit h, ← visit k]</span>
+<span class="code-line">  | .meetL₁ _ h =&gt; <span class="keyword">do</span> leftNode Γ π <span class="literal">"andL1"</span> [← visit h]</span>
+<span class="code-line">  | .meetL₂ _ h =&gt; <span class="keyword">do</span> leftNode Γ π <span class="literal">"andL2"</span> [← visit h]</span>
+<span class="code-line">  | .meetR h k =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"andR"</span> [← visit h, ← visit k]</span>
+<span class="code-line">  | .joinL h k =&gt; <span class="keyword">do</span> leftNode Γ π <span class="literal">"orL"</span> [← visit h, ← visit k]</span>
+<span class="code-line">  | .joinR₁ _ h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"orR1"</span> [← visit h]</span>
+<span class="code-line">  | .joinR₂ _ h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"orR2"</span> [← visit h]</span>
+<span class="code-line">  | .allL _ t h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"allL"</span> [← visit h] (some (← term t))</span>
+<span class="code-line">  | .allR _ x _ h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"allR"</span> [← visit h] (some (← term (.free x : Tm)))</span>
+<span class="code-line">  | .memL _ _ h =&gt; <span class="keyword">do</span> leftNode Γ π <span class="literal">"inL"</span> [← visit h]</span>
+<span class="code-line">  | .memR _ _ h =&gt; <span class="keyword">do</span> node Γ π <span class="literal">"inR"</span> [← visit h]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="keyword">end</span> Export</span>
+<span class="code-line"></span>
+<span class="code-line" id="Export-main"><span class="keyword">def</span> main (args : List String) : IO Unit := <span class="keyword">do</span></span>
+<span class="code-line">  <span class="keyword">let</span> path := args.headD <span class="literal">".lake/short-raw.json"</span></span>
+<span class="code-line">  <span class="keyword">let</span> (root, db) := (Export.visit MTLSet.contradictionTree).run {}</span>
+<span class="code-line">  <span class="keyword">let</span> data := Json.mkObj [(<span class="literal">"expr"</span>, .arr db.expr), (<span class="literal">"nodes"</span>, .arr db.nodes), (<span class="literal">"root"</span>, toJson root)]</span>
+<span class="code-line">  IO.FS.writeFile path (data.compress ++ <span class="literal">"\n"</span>)</span>
+<span class="code-line">  IO.println s!<span class="literal">"{path}   {db.expr.size} expressions, {db.nodes.size} nodes, root #{root}"</span></span>
+</code></pre>
+
+    </div></div>
+    </section>
+    <div class="reading">
+      <nav class="contents" aria-label="Verification steps"><strong>Verification</strong><a href="#verify">Build and test</a><a href="#certificate">Check the proof tree</a></nav>
+      <article>
+        <section id="verify">
+          <h2>Build and test</h2>
+          <p>With Lean and Lake installed, run these commands from the repository root. If you copied only <a href="lean/index.html"><code>lean/</code></a>, open that directory and start with <code>lake build</code>. The file <a href="../lean/lean-toolchain"><code>lean-toolchain</code></a> specifies Lean 4.31.0. The project uses no external libraries.</p>
+          <pre class="command" tabindex="0"><code>cd lean
+lake build
+lake test
+lake env leanchecker -v --fresh MTLSet</code></pre>
+          <p><code>lake test</code> checks substitution, eigenvariable conditions, the types of the proofs, and their axiom dependencies. The final command runs the compiled declarations through Lean’s kernel again.</p>
+          <p>The <a href="#Tests">last tests</a> check that the only Lean axiom used by both <code>MTLSet.Derivation</code> and <code>MTLSet.contradiction</code> is propositional extensionality, <code>propext</code>. The result <code>Provable .zero</code> concerns derivability in the formalized calculus. Lean’s own proposition <code>False</code> is a separate statement.</p>
+        </section>
+        <section id="certificate">
+          <h2>Check the proof tree</h2>
+          <p>In the same directory, count the nodes and export a certificate from the Lean derivation. The last command runs the included Python 3 checker on each inference and the final sequent.</p>
+          <pre class="command" tabindex="0"><code>lake env lean Count.lean
+lake env lean --run Export.lean
+python3 check_proof.py .lake/short-raw.json</code></pre>
+          <p><code>Count.lean</code> returns <code>(3240, 480)</code>. The expanded tree has 3,240 nodes for rules other than exchange and 480 exchange steps. The certificate omits exchange and stores identical subtrees once. A successful check prints <code>ACCEPT: ⇒ 0</code>.</p>
+          <p>The <a href="../short.json" download>published certificate (JSON)</a> adds abbreviations and annotations to the same inference data. You can check it directly from <code>lean/</code> in the repository by running <code>python3 check_proof.py ../short.json</code>.</p>
+          <a class="textlink" href="proof.html">Explore the proof tree →</a>
+        </section>
+      </article>
+    </div>
+  </div><script>(function sourceReader(messages){
+  const $=s=>document.querySelector(s);
+  const menu=$('#file-menu');
+  const files=[...document.querySelectorAll('.source-file')];
+  const links=[...document.querySelectorAll('.file-nav a')];
+  function select(){
+    const hash=location.hash.slice(1);
+    const file=files.find(f=>f.id===hash.split('-')[0])||files[0];
+    for(const f of files)f.hidden=f!==file;
+    for(const a of links){
+      if(a.hash==='#'+file.id)a.setAttribute('aria-current','true');
+      else a.removeAttribute('aria-current');
+    }
+    menu.value=file.id;
+    const pre=file.querySelector('pre');
+    const target=document.getElementById(hash);
+    pre.scrollLeft=0;
+    pre.scrollTop=target && pre.contains(target) ? target.offsetTop-56 : 0;
+    if(hash && file.contains(target))$('#sources').scrollIntoView({block:'start'});
+  }
+  menu.addEventListener('change',()=>location.hash=menu.value);
+  for(const a of links)a.addEventListener('click',()=>{if(a.hash===location.hash)select()});
+  for(const file of files){
+    const code=file.querySelector('code');
+    const wrap=file.querySelector('.wrap-lines');
+    wrap.onclick=()=>{
+      const active=code.closest('pre').classList.toggle('wrapped');
+      wrap.setAttribute('aria-pressed',String(active));
+      if(file.contains(document.getElementById(location.hash.slice(1))))select();
+    };
+    const copy=file.querySelector('.copy');
+    copy.onclick=async()=>{
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.textContent=messages.copied;
+      } catch {
+        const range=document.createRange();
+        range.selectNodeContents(code);
+        const selection=window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copy.textContent=messages.selected;
+      }
+      setTimeout(()=>copy.textContent=messages.copy,2000);
+    };
+  }
+  addEventListener('hashchange',select);
+  document.body.classList.add('has-js');
+  select();
+})({"copy":"Copy","copied":"Copied","selected":"Selected"});</script></main>
+<footer class="endbar"><div class="rail">
+  <span>Created by Takahiro Sanada <span lang="ja">(眞田嵩大)</span> using <span>GPT-6.3 Astra</span>.</span>
+  <a href="index.html#rules">Inference rules</a><a href="proof.html">Proof tree</a><a href="lean.html">Lean proof</a>
+  <a href="#top">Top ↑</a></div></footer>
+<script>
+  (function(){
+    const link=document.querySelector('.language');
+    function sync(){link.hash=location.hash}
+    sync();
+    addEventListener('hashchange',sync);
+    addEventListener('proofchange',sync);
+    addEventListener('pageshow',sync);
+  })();
+</script>
+</body></html>

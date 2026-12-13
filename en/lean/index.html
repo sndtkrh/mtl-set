@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" id="top"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project files | A Contradiction in MTL_set</title>
+<meta name="description" content="Lean source files, build configuration, and verification tools for MTL_set.">
+<meta name="author" content="Takahiro Sanada">
+<link rel="alternate" hreflang="en" href="../lean/index.html">
+<link rel="alternate" hreflang="ja" href="../../lean/index.html">
+<link rel="icon" type="image/svg+xml" href="../../mark.svg">
+<link rel="stylesheet" href="../../math.css">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body class="publication project"><a class="skip" href="#main">Skip to content</a><div class="mast"><div class="rail">
+    <a class="brand" href="../index.html" aria-label="MTL set home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+  <path fill="none" stroke="#096b62" stroke-width="2" d="M5 10v5c0 5 13 2 13 11m0 3v-5c0-10 8-5 8-12M15 5c0 8 11 3 11 10M32 7c0 5-6 4-6 8"/>
+  <g fill="#096b62"><circle cx="15" cy="5" r="3.4"/><circle cx="32" cy="6" r="3.4"/><circle cx="18" cy="29" r="4.3"/></g>
+  <circle cx="5" cy="9" r="3.5" fill="#b26936"/></svg><span>MTL<sub>set</sub></span></a>
+    <nav class="toplinks" aria-label="Main"><a href="../index.html">The system</a><a href="../proof.html">Proof tree</a><a href="../lean.html">Lean proof</a></nav>
+    <a class="get" href="../lean/index.html" aria-label="Lean project files" aria-current="page"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg><span>Project files</span></a>
+    <a class="language" href="../../lean/index.html" hreflang="ja" lang="ja"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.4" fill="none"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>日本語</a>
+  </div></div>
+<main id="main"><div class="rail project-wrap">
+    <div class="lean-intro">
+      <p class="rubric">lean/</p>
+      <h1>Lean project files</h1>
+      <p>Select a file to open its source or configuration. To verify the full project locally, keep the directory structure under <code>lean/</code> intact.</p>
+      <div class="actions"><a class="action" href="../lean.html">Read the proof in Lean →</a>
+      <a class="morelink" href="../lean.html#verify">Build and verify →</a></div>
+    </div>
+    <div id="project-files"><section><h2>Proof and calculus</h2><ul><li><a href="../../lean/MTLSet/Contradiction.lean"><code>MTLSet/Contradiction.lean</code><span>Conclusion and explosion</span></a></li>
+<li><a href="../../lean/MTLSet/Short/Finish.lean"><code>MTLSet/Short/Finish.lean</code><span>Deriving a contradiction</span></a></li>
+<li><a href="../../lean/MTLSet/Short/Transform.lean"><code>MTLSet/Short/Transform.lean</code><span>Predicate transformation</span></a></li>
+<li><a href="../../lean/MTLSet/Short/Diagonal.lean"><code>MTLSet/Short/Diagonal.lean</code><span>Diagonal set and comparisons</span></a></li>
+<li><a href="../../lean/MTLSet/Short/Rules.lean"><code>MTLSet/Short/Rules.lean</code><span>Derived rules</span></a></li>
+<li><a href="../../lean/MTLSet/Calculus.lean"><code>MTLSet/Calculus.lean</code><span>Inference rules</span></a></li>
+<li><a href="../../lean/MTLSet/Substitution.lean"><code>MTLSet/Substitution.lean</code><span>Capture-avoiding substitution</span></a></li>
+<li><a href="../../lean/MTLSet/Syntax.lean"><code>MTLSet/Syntax.lean</code><span>Terms and formulas</span></a></li></ul></section>
+<section><h2>Build and verification</h2><ul><li><a href="../../lean/MTLSet.lean"><code>MTLSet.lean</code><span>Library entry point</span></a></li>
+<li><a href="../../lean/Tests.lean"><code>Tests.lean</code><span>Rule and axiom checks</span></a></li>
+<li><a href="../../lean/Count.lean"><code>Count.lean</code><span>Counting nodes</span></a></li>
+<li><a href="../../lean/Export.lean"><code>Export.lean</code><span>Exporting the proof tree</span></a></li>
+<li><a href="../../lean/check_proof.py"><code>check_proof.py</code><span>Proof certificate checker</span></a></li>
+<li><a href="../../lean/lean-toolchain"><code>lean-toolchain</code><span>Lean version</span></a></li>
+<li><a href="../../lean/lakefile.toml"><code>lakefile.toml</code><span>Lake build configuration</span></a></li>
+<li><a href="../../lean/lake-manifest.json"><code>lake-manifest.json</code><span>Dependency manifest</span></a></li>
+<li><a href="../../lean/README.md"><code>README.md</code><span>Verification instructions</span></a></li></ul></section></div>
+  </div></main>
+<footer class="endbar"><div class="rail">
+  <span>Created by Takahiro Sanada <span lang="ja">(眞田嵩大)</span> using <span>GPT-6.3 Astra</span>.</span>
+  <a href="../index.html#rules">Inference rules</a><a href="../proof.html">Proof tree</a><a href="../lean.html">Lean proof</a>
+  <a href="#top">Top ↑</a></div></footer>
+<script>
+  (function(){
+    const link=document.querySelector('.language');
+    function sync(){link.hash=location.hash}
+    sync();
+    addEventListener('hashchange',sync);
+    addEventListener('proofchange',sync);
+    addEventListener('pageshow',sync);
+  })();
+</script>
+</body></html>

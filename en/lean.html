@@ -17,7 +17,7 @@
   <g fill="#096b62"><circle cx="15" cy="5" r="3.4"/><circle cx="32" cy="6" r="3.4"/><circle cx="18" cy="29" r="4.3"/></g>
   <circle cx="5" cy="9" r="3.5" fill="#b26936"/></svg><span>MTL<sub>set</sub></span></a>
     <nav class="toplinks" aria-label="Main"><a href="index.html">The system</a><a href="proof.html">Proof tree</a><a href="lean.html" aria-current="page">Lean proof</a></nav>
-    <a class="get" href="lean/index.html" aria-label="Lean project files"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg><span>Project files</span></a>
+    <a class="get" href="https://github.com/sndtkrh/mtl-set/tree/main/lean" aria-label="Lean project files"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg><span>Project files</span></a>
     <a class="language" href="../lean.html" hreflang="ja" lang="ja"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.4" fill="none"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>日本語</a>
   </div></div>
 <main id="main"><div class="rail lean-wrap">
@@ -27,7 +27,7 @@
       <p>The theorem <code>MTLSet.contradiction</code> states that the sequent <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>⇒</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Rightarrow 0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">⇒</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> has a derivation in this calculus. The definition <a href="#Finish-tree"><code>Short.tree</code></a> constructs the proof tree. Each constructor of the inductive type <a href="#Calculus-Derivation"><code>Derivation</code></a> represents one inference rule.</p>
       <p>The source files retain their original Japanese comments.</p>
       <div class="actions">
-        <a class="action" href="lean/index.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg> Project files</a>
+        <a class="action" href="https://github.com/sndtkrh/mtl-set/tree/main/lean"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg> Project files</a>
         <a class="morelink" href="#verify">Verify the proof ↓</a>
       </div>
     </div>
@@ -891,7 +891,7 @@
       <article>
         <section id="verify">
           <h2>Build and test</h2>
-          <p>With Lean and Lake installed, run these commands from the repository root. If you copied only <a href="lean/index.html"><code>lean/</code></a>, open that directory and start with <code>lake build</code>. The file <a href="../lean/lean-toolchain"><code>lean-toolchain</code></a> specifies Lean 4.31.0. The project uses no external libraries.</p>
+          <p>With Lean and Lake installed, run these commands from the repository root. If you copied only <a href="https://github.com/sndtkrh/mtl-set/tree/main/lean"><code>lean/</code></a>, open that directory and start with <code>lake build</code>. The file <a href="../lean/lean-toolchain"><code>lean-toolchain</code></a> specifies Lean 4.31.0. The project uses no external libraries.</p>
           <pre class="command" tabindex="0"><code>cd lean
 lake build
 lake test

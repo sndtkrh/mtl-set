@@ -1,0 +1,10 @@
+name = "MTLSet"
+version = "0.1.0"
+defaultTargets = ["MTLSet"]
+testDriver = "Tests"
+
+[[lean_lib]]
+name = "MTLSet"
+
+[[lean_lib]]
+name = "Tests"

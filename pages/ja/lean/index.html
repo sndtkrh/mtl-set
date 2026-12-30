@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja" id="top"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ファイル一覧 ｜ Prelinearity and Russell’s Paradox</title>
+<meta name="description" content="MTL_set の Lean ソース、ビルド設定、検証用ファイルの一覧。">
+<meta name="author" content="眞田嵩大">
+<link rel="alternate" hreflang="ja" href="../lean/index.html">
+<link rel="alternate" hreflang="en" href="../../lean/index.html">
+<link rel="icon" type="image/svg+xml" href="../../mark.svg">
+<link rel="stylesheet" href="../../math.css">
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body class="publication project"><a class="skip" href="#main">本文へ</a><div class="mast"><div class="rail">
+    <a class="brand" href="../index.html" aria-label="MTL set トップページ"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+  <path fill="none" stroke="#096b62" stroke-width="2" d="M5 10v5c0 5 13 2 13 11m0 3v-5c0-10 8-5 8-12M15 5c0 8 11 3 11 10M32 7c0 5-6 4-6 8"/>
+  <g fill="#096b62"><circle cx="15" cy="5" r="3.4"/><circle cx="32" cy="6" r="3.4"/><circle cx="18" cy="29" r="4.3"/></g>
+  <circle cx="5" cy="9" r="3.5" fill="#b26936"/></svg><span>MTL<sub>set</sub></span></a>
+    <nav class="toplinks" aria-label="メイン"><a href="../index.html">論文</a><a href="../overview.html">概要</a><a href="../lean.html">Lean 証明</a><a href="../proof.html">証明木</a></nav>
+    <a class="get" href="https://github.com/sndtkrh/mtl-set" aria-label="Lean プロジェクトのファイル一覧"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg><span>ファイル一覧</span></a>
+    <a class="language" href="../../lean/index.html" hreflang="en" lang="en"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.4" fill="none"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>English</a>
+  </div></div>
+<main id="main"><div class="rail project-wrap">
+    <div class="lean-intro">
+      <p class="rubric">mtl-set</p>
+      <h1>Lean ファイル一覧</h1>
+      <p>ファイル名を選ぶと、ソースや設定ファイルを保存できる。手元で検証する際は、プロジェクトのルートを基準に、以下のパスに従ってファイルを配置する。</p>
+      <div class="actions"><a class="action" href="../lean.html">ブラウザで証明を読む →</a>
+      <a class="morelink" href="https://github.com/sndtkrh/mtl-set"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" fill="none"><path d="M2 16V4h6l2 2h8v10zM2 8h16"/></svg> GitHub</a>
+      <a class="morelink" href="../lean.html#verify">ビルドと検証の手順 →</a></div>
+    </div>
+    <div id="project-files"><section><h2>証明と体系</h2><ul><li><a href="../../source/MTLSet/Contradiction.lean" download><code>MTLSet/Contradiction.lean</code><span>定理 6.12 矛盾の導出</span></a></li>
+<li><a href="../../source/MTLSet/Calculus.lean" download><code>MTLSet/Calculus.lean</code><span>§2 推論規則</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Notation.lean" download><code>MTLSet/Paper/Notation.lean</code><span>§2 略記と導出可能性</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Prelinearity.lean" download><code>MTLSet/Paper/Prelinearity.lean</code><span>§3 前線形性と縮約</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Diagonal.lean" download><code>MTLSet/Paper/Diagonal.lean</code><span>§§4–5 対角化</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Obstruction.lean" download><code>MTLSet/Paper/Obstruction.lean</code><span>命題 4.2 命題論理の限界</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Definitions.lean" download><code>MTLSet/Paper/Definitions.lean</code><span>§6 集合と論理式</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Invariance.lean" download><code>MTLSet/Paper/Invariance.lean</code><span>§6 三条件の証明</span></a></li>
+<li><a href="../../source/MTLSet/Syntax.lean" download><code>MTLSet/Syntax.lean</code><span>項と論理式</span></a></li>
+<li><a href="../../source/MTLSet/Substitution.lean" download><code>MTLSet/Substitution.lean</code><span>代入と変数捕獲</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Binding.lean" download><code>MTLSet/Paper/Binding.lean</code><span>代入と固有変数</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Propositional.lean" download><code>MTLSet/Paper/Propositional.lean</code><span>命題論理の健全性</span></a></li>
+<li><a href="../../source/MTLSet/Paper/Continuity.lean" download><code>MTLSet/Paper/Continuity.lean</code><span>真理値の変化の上限</span></a></li></ul></section>
+<section><h2>ビルドと検証</h2><ul><li><a href="../../source/MTLSet.lean" download><code>MTLSet.lean</code><span>ライブラリの入口</span></a></li>
+<li><a href="../../source/Tests.lean" download><code>Tests.lean</code><span>規則と公理依存のテスト</span></a></li>
+<li><a href="../../source/Count.lean" download><code>Count.lean</code><span>節点数の計算</span></a></li>
+<li><a href="../../source/Export.lean" download><code>Export.lean</code><span>証明木の出力</span></a></li>
+<li><a href="../../source/check_proof.py" download><code>check_proof.py</code><span>証明書の検査</span></a></li>
+<li><a href="../../source/lean-toolchain" download><code>lean-toolchain</code><span>Lean のバージョン</span></a></li>
+<li><a href="../../source/lakefile.toml" download><code>lakefile.toml</code><span>ビルド設定</span></a></li>
+<li><a href="../../source/lake-manifest.json" download><code>lake-manifest.json</code><span>依存関係</span></a></li>
+<li><a href="../../source/README.md" download><code>README.md</code><span>検証手順</span></a></li></ul></section></div>
+  </div></main>
+<footer class="endbar"><div class="rail">
+  <span>眞田嵩大が <span>GPT-6.3 Astra</span> を用いて作成した。</span>
+  <a href="../index.html#sec-2-2">推論規則</a><a href="../proof.html">証明木</a><a href="../lean.html">Lean 証明</a>
+  <a href="#top">上へ ↑</a></div></footer>
+<script>
+  (function(){
+    const link=document.querySelector('.language');
+    function sync(){link.hash=location.hash}
+    sync();
+    addEventListener('hashchange',sync);
+    addEventListener('proofchange',sync);
+    addEventListener('pageshow',sync);
+  })();
+</script>
+</body></html>
